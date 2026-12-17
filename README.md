@@ -1,36 +1,48 @@
-## Current App Architecture & Planning
+# Duggan Family Recipe App
+
+Family recipes and one shared grocery list. Built with Next.js 15, Tailwind CSS 4 and Firebase.
+
+## Setup
+
+1. `npm install`
+2. Copy `.env.example` to `.env.local` and fill in the Firebase web-app config
+   (Firebase console > Project settings > General > Your apps). On Vercel, add the same
+   variables under Project > Settings > Environment Variables.
+3. `npm run dev` and open http://localhost:3000
+
+Without the Firebase variables the app still builds and runs; the grocery list then lives
+only on the current device.
+
+## How it is organized
 
 ```
-/public/                    
-├── images/
-│   └── placeholder.jpg          → Placeholder image for all recipes (will be replaced with actual images)
-├── recipes/                    ← Static content (currently file-based recipes)
-|   └── recipeList.json          → Master JSON file listing each recipe_id
-│   └── "individual".json        → Multiple JSON files for each recipe
-│
-/src/app
-├── context/
-│   └── GroceryListContext.tsx   → Global state & Firebase sync
-├── grocery-list/
-│   └── page.tsx                 → Grocery list display with print/clear
-├── recipes/
-│   ├── [recipeId]/              → Single recipe page with ingredients
-│   │   └── page.tsx             → Gallery of recipes (dynamically loaded)
-│   ├── components/              
-│   │   └── RecipeGalleryContext.tsx → Displays grid of recipes
-│   │   └── RecipeLayoutProvider.tsx → Wrapper with filter
-│   ├── layout.tsx               
-│   └── page.tsx
-├── styles/
-│   └── globals.css              → Style centralization
-├── layout.tsx                   → Root layout with header/footer
-└── page.tsx                     → Homepage (welcome screen)
-/src/lib
-└── firebase.ts                  → Firebase setup
-/src/context
-└── AuthContext.tsx              → User authentication setup
+public/recipes/
+  recipeList.json              -> list of recipe files to load
+  <recipe_id>.json             -> one file per recipe
+src/lib/
+  firebase.ts                  -> lazy, browser-only Firebase setup
+  recipes.ts                   -> recipe types, loading, and category list
+src/context/AuthContext.tsx    -> signed-in user (sign-in UI comes in phase 2)
+src/app/
+  layout.tsx                   -> header, nav, footer, providers
+  page.tsx                     -> home page
+  components/RecipeImage.tsx   -> recipe photo or "no photo yet" tile
+  context/GroceryListContext.tsx -> shared grocery list (Realtime Database)
+  grocery-list/page.tsx        -> list with check-off, add item, share, print
+  recipes/                     -> gallery with category tabs, and [recipeId] detail page
 ```
 
+### Adding a recipe
+
+Add `<recipe_id>.json` to `public/recipes/` (copy an existing one for the shape), add the
+file name to `recipeList.json`, and set `meal_type` to the category it belongs in. A new
+`meal_type` gets its own tab automatically. Leave `image_url` empty until there is a photo.
+
+### Grocery list data
+
+Items are stored at `groceryLists/shared/items/<ingredient-key>` in the Realtime Database.
+The same ingredient from several recipes is merged into one item, with one entry per recipe.
+Each change writes only the item it touches.
 
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./styles/globals.css";
 
@@ -10,26 +11,32 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 
 export const metadata: Metadata = {
   title: "Duggan Family Recipe App",
-  description: "A simple recipe browsing app",
+  description: "Family recipes and a shared grocery list",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        <AuthProvider> {/* Wrapped with AuthProvider */}
+        <AuthProvider>
           <GroceryListProvider>
             <div className="min-h-screen flex flex-col">
               {/* Navigation bar */}
-              <header className="bg-green-700 text-white py-4 text-center text-2xl font-bold">
-                Recipe App
+              <header className="bg-green-700 text-white py-4 px-6 flex flex-wrap items-center justify-between gap-2 print:hidden">
+                <Link href="/" className="text-2xl font-bold">
+                  Recipe App
+                </Link>
+                <nav className="flex gap-4 text-lg">
+                  <Link href="/recipes" className="hover:underline">Recipes</Link>
+                  <Link href="/grocery-list" className="hover:underline">Grocery list</Link>
+                </nav>
               </header>
 
               {/* Main content */}
               <main className="flex-grow container mx-auto p-6">{children}</main>
 
               {/* Footer */}
-              <footer className="bg-gray-900 text-white text-center py-4">
+              <footer className="bg-gray-900 text-white text-center py-4 print:hidden">
                 &copy; {new Date().getFullYear()} Recipe App
               </footer>
             </div>
