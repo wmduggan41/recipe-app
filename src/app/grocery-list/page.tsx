@@ -38,10 +38,17 @@ export default function GroceryListPage() {
   };
 
   return (
-    <div className="max-w-2xl mx-auto p-6 bg-white text-black shadow-md rounded-md">
-      <h1 className="text-4xl font-bold mb-2 text-center">🛒 Grocery List</h1>
+    <div className="card mx-auto max-w-2xl overflow-hidden print:shadow-none print:border-0">
+      <div className="bg-yankees px-6 py-6 text-center print:bg-white">
+      <h1 className="text-4xl font-bold !text-gold print:!text-smoky">🛒 Grocery List</h1>
+        <p className="mt-1 text-sm text-silver print:hidden">
+          {items.length === 0 ? "Nothing on the list yet" : `${items.length - checkedCount} to get · ${checkedCount} in the cart`}
+        </p>
+      </div>
+      <div className="h-1.5 bg-kelly print:hidden" />
+      <div className="p-6">
       {!synced && (
-        <p className="text-center text-xs text-amber-700 mb-4">
+        <p className="mb-4 rounded-lg bg-usc-gold/25 px-3 py-2 text-center text-xs text-smoky">
           Not connected to the shared list. Changes stay on this device until Firebase is configured.
         </p>
       )}
@@ -52,25 +59,25 @@ export default function GroceryListPage() {
           onChange={(e) => setNewQty(e.target.value)}
           placeholder="Qty"
           aria-label="Quantity"
-          className="w-20 border rounded-lg px-3 py-2"
+          className="w-16 sm:w-20 rounded-full border-2 border-silver px-4 py-2 focus:border-kelly focus:outline-none"
         />
         <input
           value={newItem}
           onChange={(e) => setNewItem(e.target.value)}
           placeholder="Add an item (paper towels, milk...)"
           aria-label="Item"
-          className="flex-1 border rounded-lg px-3 py-2"
+          className="min-w-0 flex-1 rounded-full border-2 border-silver px-4 py-2 focus:border-kelly focus:outline-none"
         />
-        <button type="submit" className="px-4 py-2 bg-green-700 text-white rounded-lg hover:bg-green-800">
+        <button type="submit" className="btn-primary">
           Add
         </button>
       </form>
 
       {items.length === 0 ? (
-        <p className="text-center text-gray-600">Your list is empty. Tick ingredients on a recipe to add them.</p>
+        <p className="py-6 text-center text-sonic">Your list is empty. Tick ingredients on a recipe to add them.</p>
       ) : (
         <>
-          <ul className="divide-y border rounded-lg mb-6">
+          <ul className="mb-6 divide-y divide-silver/50 rounded-xl border border-silver/60">
             {items.map((item) => (
               <li key={item.key} className="flex items-start gap-3 p-4">
                 <input
@@ -78,15 +85,16 @@ export default function GroceryListPage() {
                   checked={item.checked}
                   onChange={() => toggleChecked(item.key)}
                   aria-label={`Got ${item.name}`}
-                  className="mt-1 w-5 h-5 accent-green-600 shrink-0"
+                  className="mt-1 h-5 w-5 shrink-0 accent-forest"
                 />
-                <div className={`flex-1 ${item.checked ? "line-through text-gray-400" : ""}`}>
-                  <div className="font-medium">{item.name}</div>
-                  <div className="text-sm text-gray-600">{describeEntries(item)}</div>
+                <div className={`flex-1 ${item.checked ? "text-sonic line-through" : ""}`}>
+                  <div className="font-semibold text-yankees">{item.name}</div>
+                  <div className="text-sm text-sonic">{describeEntries(item)}</div>
                 </div>
                 <button
                   onClick={() => removeItem(item.key)}
-                  className="text-red-500 hover:text-red-700 text-sm print:hidden"
+                  className="text-sm font-semibold text-sonic hover:text-red-700 print:hidden"
+                  aria-label={`Remove ${item.name}`}
                 >
                   Remove
                 </button>
@@ -97,34 +105,35 @@ export default function GroceryListPage() {
           <div className="flex flex-col sm:flex-row flex-wrap justify-center items-center gap-4 print:hidden">
             <button
               onClick={() => window.print()}
-              className="w-full sm:w-auto px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
+              className="btn-ghost w-full sm:w-auto"
             >
               🖨️ Print
             </button>
             <button
               onClick={handleShare}
-              className="w-full sm:w-auto px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition"
+              className="btn-secondary w-full sm:w-auto"
             >
               📤 Share
             </button>
             {checkedCount > 0 && (
               <button
                 onClick={clearChecked}
-                className="w-full sm:w-auto px-6 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 transition"
+                className="btn-primary w-full sm:w-auto"
               >
                 ✔️ Clear {checkedCount} checked
               </button>
             )}
             <button
               onClick={handleClearAll}
-              className="w-full sm:w-auto px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition"
+              className="w-full rounded-full px-5 py-2.5 font-semibold text-red-700 hover:bg-red-50 sm:w-auto"
             >
               🗑️ Clear all
             </button>
           </div>
-          {shareNote && <p className="text-center text-sm text-gray-600 mt-3">{shareNote}</p>}
+          {shareNote && <p className="mt-3 text-center text-sm text-sonic">{shareNote}</p>}
         </>
       )}
+      </div>
     </div>
   );
 }
