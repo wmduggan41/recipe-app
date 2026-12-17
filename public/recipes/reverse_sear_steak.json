@@ -2,7 +2,7 @@
     "recipe_id": "reverse_sear_steak",
     "name": "Reverse Sear Tomahawk Steak",
     "add_to_grocery_list": false,
-    "meal_type": "Dinner",
+  "meal_type": "Dinner",
     "label": "American",
     "time": { "value": 230, "unit": "mins" },
     "servings": 3,
