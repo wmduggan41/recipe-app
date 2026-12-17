@@ -1,13 +1,5 @@
 import Image from "next/image";
-
-const CATEGORY_EMOJI: Record<string, string> = {
-  breakfast: "🍳",
-  dinner: "🍽️",
-  salads: "🥗",
-  soups: "🍲",
-  desserts: "🍪",
-  drinks: "🍹",
-};
+import { categoryEmoji } from "./CategoryIcon";
 
 interface RecipeImageProps {
   src?: string;
@@ -24,18 +16,22 @@ interface RecipeImageProps {
  * has no image. The box keeps cards from jumping around while images load.
  */
 export default function RecipeImage({ src, alt, category, className = "", sizes, priority }: RecipeImageProps) {
-  const emoji = CATEGORY_EMOJI[category?.toLowerCase().trim() ?? ""] ?? "🍴";
-
   return (
-    <div className={`relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-green-50 ${className}`}>
+    <div className={`relative aspect-[4/3] w-full overflow-hidden rounded-xl ${className}`}>
       {src ? (
         <Image src={src} alt={alt} fill sizes={sizes ?? "100vw"} priority={priority} className="object-cover" />
       ) : (
-        <div role="img" aria-label={`${alt} (no photo yet)`} className="flex h-full flex-col items-center justify-center gap-1 text-green-800">
-          <span className="text-5xl" aria-hidden>
-            {emoji}
+        <div
+          role="img"
+          aria-label={`${alt} (no photo yet)`}
+          className="flex h-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-yankees via-yankees to-forest text-gold"
+        >
+          <span className="text-6xl drop-shadow" aria-hidden>
+            {categoryEmoji(category)}
           </span>
-          <span className="text-xs uppercase tracking-wide">No photo yet</span>
+          <span className="rounded-full bg-gold/15 px-3 py-0.5 text-xs font-semibold uppercase tracking-widest text-gold">
+            Photo coming soon
+          </span>
         </div>
       )}
     </div>

@@ -1,22 +1,38 @@
 @import "tailwindcss";
 
-@theme {
+/*
+ * Duggan family palette. Every color is a Tailwind token, so classes like
+ * bg-forest, text-gold or border-silver work everywhere.
+ *
+ * Contrast notes (WCAG): forest on white is 4.4:1, so use it for headings and
+ * bold or large text; kelly is too light for white text, so pair it with
+ * smoky; gold and usc-gold pair with yankees or smoky.
+ */
+/* "inline" so these resolve on the element: next/font sets its variables on <body>. */
+@theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-fraunces), Georgia, serif;
+}
+
+@theme {
+  --color-kelly: #4cbb17;
+  --color-forest: #228b22;
+  --color-gold: #ffd700;
+  --color-usc-gold: #ffcc00;
+  --color-silver: #c0c0c0;
+  --color-ghost: #f8f8ff;
+  --color-sonic: #757575;
+  --color-yankees: #1c2841;
+  --color-navy: #000080;
+  --color-smoky: #100c08;
+  --color-mint: #f5fffa;
 }
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --primary-green: #0b6623; /* Dark Green */
-  --hover-green: #084c19; /* Darker hover effect */
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  color-scheme: light;
+  --background: var(--color-mint);
+  --foreground: var(--color-smoky);
 }
 
 body {
@@ -25,12 +41,40 @@ body {
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
-h1, h2, h3 {
-  color: var(--primary-green);
+h1,
+h2,
+h3 {
+  font-family: var(--font-fraunces), Georgia, serif;
+  color: var(--color-forest);
 }
 
-a {
-  transition: background-color 0.3s ease-in-out;
+:focus-visible {
+  outline: 3px solid var(--color-usc-gold);
+  outline-offset: 2px;
 }
 
+@layer components {
+  /* Main call to action: kelly green with dark text (7.8:1). */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-kelly px-5 py-2.5 font-semibold text-smoky shadow-sm transition hover:bg-forest hover:text-white;
+  }
+  /* Secondary: yankees blue with gold text (10.5:1). */
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-yankees px-5 py-2.5 font-semibold text-gold shadow-sm transition hover:bg-navy;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-silver bg-white px-5 py-2.5 font-semibold text-yankees transition hover:border-yankees;
+  }
+  .card {
+    @apply rounded-2xl border border-silver/60 bg-white shadow-sm;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full bg-ghost px-3 py-1 text-sm font-medium text-yankees ring-1 ring-silver/70;
+  }
+}
 
+@media print {
+  body {
+    background: white;
+  }
+}
