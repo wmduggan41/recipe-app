@@ -26,6 +26,9 @@ export default function RecipeCard({ recipe }: { recipe: RecipeSummary }) {
           <span aria-hidden>·</span>
           <span>{recipe.label}</span>
         </div>
+        {recipe.createdByName && (
+          <p className="mt-auto pt-2 text-sm font-medium text-forest">🍀 Added by {recipe.createdByName.split(" ")[0]}</p>
+        )}
       </div>
     </Link>
   );

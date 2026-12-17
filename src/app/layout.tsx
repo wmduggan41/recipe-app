@@ -4,6 +4,7 @@ import "./styles/globals.css";
 
 import { GroceryListProvider } from "./context/GroceryListContext";
 import { AuthProvider } from "../context/AuthContext";
+import { RecipesProvider } from "../context/RecipesContext";
 import SiteHeader from "./components/SiteHeader";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -24,6 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} antialiased`}>
         <AuthProvider>
+          <RecipesProvider>
           <GroceryListProvider>
             <div className="min-h-screen flex flex-col">
               <SiteHeader />
@@ -36,6 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </footer>
             </div>
           </GroceryListProvider>
+          </RecipesProvider>
         </AuthProvider>
       </body>
     </html>

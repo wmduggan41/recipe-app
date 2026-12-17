@@ -1,0 +1,50 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+
+    "invites": {
+      "$code": {
+        ".read": "auth != null",
+        ".write": "auth != null && !data.exists() && newData.parent().parent().child('households').child(newData.child('householdId').val()).child('members').child(auth.uid).child('role').val() === 'owner'",
+        ".validate": "newData.hasChildren(['householdId'])"
+      }
+    },
+
+    "households": {
+      "$hid": {
+        ".read": "auth != null && data.child('members').child(auth.uid).exists()",
+        ".write": "auth != null && !data.exists() && newData.child('createdBy').val() === auth.uid && newData.child('members').child(auth.uid).child('role').val() === 'owner'",
+
+        "name": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
+        },
+
+        "members": {
+          "$uid": {
+            ".write": "auth != null && ((auth.uid === $uid && !data.exists() && newData.child('role').val() === 'member' && root.child('invites').child(newData.child('inviteCode').val()).child('householdId').val() === $hid) || (auth.uid === $uid && !newData.exists()) || root.child('households').child($hid).child('members').child(auth.uid).child('role').val() === 'owner')",
+            ".validate": "!newData.exists() || (newData.hasChildren(['name', 'role']) && newData.child('name').isString() && newData.child('name').val().length <= 80)"
+          }
+        },
+
+        "groceryList": {
+          ".write": "auth != null && root.child('households').child($hid).child('members').child(auth.uid).exists()"
+        },
+
+        "recipes": {
+          "$rid": {
+            ".write": "auth != null && root.child('households').child($hid).child('members').child(auth.uid).exists() && (!data.exists() || data.child('createdBy').val() === auth.uid || root.child('households').child($hid).child('members').child(auth.uid).child('role').val() === 'owner')",
+            ".validate": "!newData.exists() || (newData.hasChildren(['recipe_id', 'name', 'meal_type', 'label', 'time', 'servings', 'ingredients', 'instructions', 'createdBy']) && newData.child('recipe_id').val() === $rid && newData.child('name').isString() && newData.child('name').val().length <= 80 && (data.exists() ? newData.child('createdBy').val() === data.child('createdBy').val() : newData.child('createdBy').val() === auth.uid))"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,19 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import RecipeCard from "./RecipeCard";
 import { categoryEmoji } from "./CategoryIcon";
-import { categoriesOf, loadRecipes, Recipe } from "@/lib/recipes";
+import { useRecipes } from "@/context/RecipesContext";
+import { categoriesOf } from "@/lib/recipes";
 
 export default function HomeContent() {
   const router = useRouter();
-  const [recipes, setRecipes] = useState<Recipe[]>([]);
-
-  useEffect(() => {
-    loadRecipes().then(setRecipes).catch(() => setRecipes([]));
-  }, []);
+  const { recipes } = useRecipes();
 
   const dinners = recipes.filter((r) => r.meal_type === "Dinner");
   const surprise = () => {
@@ -40,6 +36,9 @@ export default function HomeContent() {
           <button onClick={surprise} className="btn-ghost text-lg" disabled={!recipes.length}>
             🎲 What&apos;s for dinner?
           </button>
+          <Link href="/recipes/new" className="inline-flex items-center rounded-full px-5 py-2.5 text-lg font-semibold text-kelly underline-offset-4 hover:underline">
+            ＋ Add a recipe
+          </Link>
           <Link href="/grocery-list" className="inline-flex items-center rounded-full px-5 py-2.5 text-lg font-semibold text-gold underline-offset-4 hover:underline">
             🛒 Grocery list
           </Link>
@@ -74,7 +73,7 @@ export default function HomeContent() {
       {recipes.length > 0 && (
         <section>
           <div className="flex items-end justify-between">
-            <h2 className="text-2xl font-bold">Family favorites</h2>
+            <h2 className="text-2xl font-bold">{recipes.some((r) => r.createdBy) ? "Newest from the family" : "Family favorites"}</h2>
             <Link href="/recipes" className="font-semibold text-navy hover:underline">
               See all {recipes.length} →
             </Link>

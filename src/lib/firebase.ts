@@ -2,8 +2,8 @@
 // Firebase is initialized lazily, in the browser only, so `next build` and
 // server rendering never touch it (and never fail when the keys are missing).
 import { FirebaseApp, getApp, getApps, initializeApp } from "firebase/app";
-import { Auth, getAuth } from "firebase/auth";
-import { Database, getDatabase } from "firebase/database";
+import { Auth, connectAuthEmulator, getAuth } from "firebase/auth";
+import { connectDatabaseEmulator, Database, getDatabase } from "firebase/database";
 
 const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -20,17 +20,31 @@ const firebaseConfig = {
 export const isFirebaseAvailable = (): boolean =>
   typeof window !== "undefined" && Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
 
+// For local testing only: `firebase emulators:start --only auth,database`
+// and NEXT_PUBLIC_FIREBASE_USE_EMULATORS=true in .env.local.
+const useEmulators = process.env.NEXT_PUBLIC_FIREBASE_USE_EMULATORS === "true";
+let authInstance: Auth | null = null;
+let dbInstance: Database | null = null;
+
 function getFirebaseApp(): FirebaseApp | null {
   if (!isFirebaseAvailable()) return null;
   return getApps().length ? getApp() : initializeApp(firebaseConfig);
 }
 
 export function getFirebaseAuth(): Auth | null {
+  if (authInstance) return authInstance;
   const app = getFirebaseApp();
-  return app ? getAuth(app) : null;
+  if (!app) return null;
+  authInstance = getAuth(app);
+  if (useEmulators) connectAuthEmulator(authInstance, "http://127.0.0.1:9099", { disableWarnings: true });
+  return authInstance;
 }
 
 export function getFirebaseDb(): Database | null {
+  if (dbInstance) return dbInstance;
   const app = getFirebaseApp();
-  return app ? getDatabase(app) : null;
+  if (!app) return null;
+  dbInstance = getDatabase(app);
+  if (useEmulators) connectDatabaseEmulator(dbInstance, "127.0.0.1", 9000);
+  return dbInstance;
 }

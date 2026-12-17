@@ -1,28 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import CookMode from "@/app/components/CookMode";
 import RecipeImage from "@/app/components/RecipeImage";
 import { describeEntries, useGroceryList } from "@/app/context/GroceryListContext";
-import { loadRecipe, Recipe } from "@/lib/recipes";
+import { useRecipes } from "@/context/RecipesContext";
 
 export default function RecipePage() {
   const params = useParams<{ recipeId: string }>();
   const recipeId = params?.recipeId;
-  const [recipe, setRecipe] = useState<Recipe | null>(null);
-  const [notFound, setNotFound] = useState(false);
+  const router = useRouter();
+  const { getRecipe, loading, canEdit, deleteRecipe } = useRecipes();
+  const recipe = recipeId ? getRecipe(recipeId) : undefined;
+  const notFound = !loading && !recipe;
   const { items, isInList, addFromRecipe, removeFromRecipe } = useGroceryList();
   const [showList, setShowList] = useState(false);
   const [cooking, setCooking] = useState(false);
-
-  useEffect(() => {
-    if (!recipeId) return;
-    loadRecipe(recipeId)
-      .then((data) => (data ? setRecipe(data) : setNotFound(true)))
-      .catch(() => setNotFound(true));
-  }, [recipeId]);
 
   if (notFound)
     return (
@@ -30,7 +25,7 @@ export default function RecipePage() {
         <p className="text-5xl" aria-hidden>
           🍽️
         </p>
-        <p className="mt-3 text-sonic">We couldn&apos;t find that recipe.</p>
+        <p className="mt-3 text-sonic">We couldn&apos;t find that recipe. Family recipes show up once you&apos;re signed in.</p>
         <Link href="/recipes" className="btn-primary mt-5">
           Back to all recipes
         </Link>
@@ -75,6 +70,9 @@ export default function RecipePage() {
             <span className="chip">🍽 Serves {recipe.servings}</span>
             <span className="chip">🌎 {recipe.label}</span>
           </div>
+          {recipe.createdByName && (
+            <p className="mt-3 text-sm font-medium text-forest">🍀 Added by {recipe.createdByName}</p>
+          )}
           {recipe.tags && recipe.tags.length > 0 && (
             <p className="mt-3 text-sm text-sonic">{recipe.tags.map((t) => `#${t.replace(/\s+/g, "")}`).join("  ")}</p>
           )}
@@ -86,6 +84,23 @@ export default function RecipePage() {
               {allAdded ? "Remove from list" : "🛒 Add all to list"}
             </button>
           </div>
+          {canEdit(recipe) && (
+            <div className="mt-4 flex gap-4 text-sm font-semibold">
+              <Link href={`/recipes/${recipe.recipe_id}/edit`} className="text-navy hover:underline">
+                ✏️ Edit recipe
+              </Link>
+              <button
+                onClick={async () => {
+                  if (!window.confirm(`Delete ${recipe.name} for the whole family? This can't be undone.`)) return;
+                  await deleteRecipe(recipe.recipe_id);
+                  router.replace("/recipes");
+                }}
+                className="text-sonic hover:text-red-700"
+              >
+                Delete
+              </button>
+            </div>
+          )}
         </div>
       </div>
 

@@ -19,7 +19,16 @@ export default function RecipeImage({ src, alt, category, className = "", sizes,
   return (
     <div className={`relative aspect-[4/3] w-full overflow-hidden rounded-xl ${className}`}>
       {src ? (
-        <Image src={src} alt={alt} fill sizes={sizes ?? "100vw"} priority={priority} className="object-cover" />
+        <Image
+          src={src}
+          alt={alt}
+          fill
+          sizes={sizes ?? "100vw"}
+          priority={priority}
+          // Photo links that family members paste can come from any site.
+          unoptimized={/^https?:/i.test(src)}
+          className="object-cover"
+        />
       ) : (
         <div
           role="img"

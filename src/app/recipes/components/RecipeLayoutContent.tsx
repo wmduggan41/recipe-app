@@ -1,24 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { categoryEmoji } from "@/app/components/CategoryIcon";
-import { categoriesOf, loadRecipes } from "@/lib/recipes";
+import { useRecipes } from "@/context/RecipesContext";
+import { categoriesOf } from "@/lib/recipes";
 
 export default function RecipeLayoutContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const activeCategory = (searchParams.get("category") || "All").toLowerCase();
-  const [categories, setCategories] = useState<string[]>([]);
+  const { recipes } = useRecipes();
+  const categories = categoriesOf(recipes);
   const isGallery = pathname === "/recipes";
 
-  // Tabs come from the recipes themselves, so a new meal_type needs no code change.
-  useEffect(() => {
-    loadRecipes()
-      .then((recipes) => setCategories(categoriesOf(recipes)))
-      .catch(() => setCategories([]));
-  }, []);
+  // Tabs come from the recipes themselves, so a new category needs no code change.
 
   if (!isGallery) return <>{children}</>;
 
