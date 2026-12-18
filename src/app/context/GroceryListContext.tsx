@@ -3,10 +3,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, ReactNode } from "react";
 import { onValue, ref, remove, runTransaction, set, update } from "firebase/database";
 import { getFirebaseDb } from "@/lib/firebase";
+import { useAuth } from "@/context/AuthContext";
 
-// Realtime Database path for the shared list. Phase 2 (family accounts) will
-// move this under a per-household path protected by security rules.
-const LIST_PATH = "groceryLists/shared/items";
+// Each family has its own list at households/<id>/groceryList/items; the
+// database rules only let members of that family read or change it.
+const listPath = (householdId: string) => `households/${householdId}/groceryList/items`;
 const MANUAL_SOURCE = "manual";
 
 /** One recipe's (or a manual) contribution to a grocery item. */
@@ -76,7 +77,7 @@ function withoutSource(item: StoredItem | null, sourceId: string): StoredItem | 
 
 interface GroceryListContextType {
   items: GroceryItem[];
-  /** True when the list is synced through Firebase (false = this device only). */
+  /** True when the list is shared with the family (false = this device only). */
   synced: boolean;
   isInList: (recipeId: string, ingredientName: string) => boolean;
   addFromRecipe: (recipe: RecipeRef, ingredient: IngredientInput) => void;
@@ -91,15 +92,23 @@ interface GroceryListContextType {
 const GroceryListContext = createContext<GroceryListContextType | undefined>(undefined);
 
 export const GroceryListProvider = ({ children }: { children: ReactNode }) => {
+  const { household } = useAuth();
+  const householdId = household?.id ?? null;
   const [stored, setStored] = useState<Record<string, StoredItem>>({});
-  const [synced, setSynced] = useState(false);
+  const synced = Boolean(householdId);
 
   useEffect(() => {
     const db = getFirebaseDb();
-    if (!db) return;
-    setSynced(true);
-    return onValue(ref(db, LIST_PATH), (snapshot) => setStored(snapshot.val() ?? {}));
-  }, []);
+    if (!db || !householdId) return;
+    setStored({});
+    return onValue(ref(db, listPath(householdId)), (snapshot) => setStored(snapshot.val() ?? {}));
+  }, [householdId]);
+
+  /** The database to write to, or null for this-device-only mode. */
+  const target = useCallback(() => {
+    const db = getFirebaseDb();
+    return db && householdId ? { db, path: listPath(householdId) } : null;
+  }, [householdId]);
 
   const items = useMemo<GroceryItem[]>(
     () =>
@@ -116,16 +125,16 @@ export const GroceryListProvider = ({ children }: { children: ReactNode }) => {
     const key = itemKey(ing.name);
     const name = splitIngredientName(ing.name).base;
     const entry = entryFor(source, ing);
-    const db = getFirebaseDb();
-    if (db) {
-      update(ref(db, `${LIST_PATH}/${key}`), { name, checked: false, [`entries/${sourceId}`]: entry });
+    const t = target();
+    if (t) {
+      update(ref(t.db, `${t.path}/${key}`), { name, checked: false, [`entries/${sourceId}`]: entry });
     } else {
       setStored((prev) => ({
         ...prev,
         [key]: { name, checked: false, entries: { ...(prev[key]?.entries ?? {}), [sourceId]: entry } },
       }));
     }
-  }, []);
+  }, [target]);
 
   const addFromRecipe = useCallback(
     (recipe: RecipeRef, ing: IngredientInput) => addEntry(recipe.id, recipe, ing),
@@ -139,9 +148,9 @@ export const GroceryListProvider = ({ children }: { children: ReactNode }) => {
 
   const removeFromRecipe = useCallback((recipeId: string, ingredientName: string) => {
     const key = itemKey(ingredientName);
-    const db = getFirebaseDb();
-    if (db) {
-      runTransaction(ref(db, `${LIST_PATH}/${key}`), (item: StoredItem | null) => withoutSource(item, recipeId));
+    const t = target();
+    if (t) {
+      runTransaction(ref(t.db, `${t.path}/${key}`), (item: StoredItem | null) => withoutSource(item, recipeId));
     } else {
       setStored((prev) => {
         const next = { ...prev };
@@ -151,7 +160,7 @@ export const GroceryListProvider = ({ children }: { children: ReactNode }) => {
         return next;
       });
     }
-  }, []);
+  }, [target]);
 
   const isInList = useCallback(
     (recipeId: string, ingredientName: string) => Boolean(stored[itemKey(ingredientName)]?.entries?.[recipeId]),
@@ -161,18 +170,18 @@ export const GroceryListProvider = ({ children }: { children: ReactNode }) => {
   const toggleChecked = useCallback(
     (key: string) => {
       const checked = !stored[key]?.checked;
-      const db = getFirebaseDb();
-      if (db) set(ref(db, `${LIST_PATH}/${key}/checked`), checked);
+      const t = target();
+      if (t) set(ref(t.db, `${t.path}/${key}/checked`), checked);
       else setStored((prev) => (prev[key] ? { ...prev, [key]: { ...prev[key], checked } } : prev));
     },
-    [stored]
+    [stored, target]
   );
 
   const removeKeys = useCallback((keys: string[]) => {
     if (!keys.length) return;
-    const db = getFirebaseDb();
-    if (db) {
-      update(ref(db, LIST_PATH), Object.fromEntries(keys.map((k) => [k, null])));
+    const t = target();
+    if (t) {
+      update(ref(t.db, t.path), Object.fromEntries(keys.map((k) => [k, null])));
     } else {
       setStored((prev) => {
         const next = { ...prev };
@@ -180,7 +189,7 @@ export const GroceryListProvider = ({ children }: { children: ReactNode }) => {
         return next;
       });
     }
-  }, []);
+  }, [target]);
 
   const removeItem = useCallback((key: string) => removeKeys([key]), [removeKeys]);
 
@@ -190,10 +199,10 @@ export const GroceryListProvider = ({ children }: { children: ReactNode }) => {
   );
 
   const clearList = useCallback(() => {
-    const db = getFirebaseDb();
-    if (db) remove(ref(db, LIST_PATH));
+    const t = target();
+    if (t) remove(ref(t.db, t.path));
     else setStored({});
-  }, []);
+  }, [target]);
 
   return (
     <GroceryListContext.Provider

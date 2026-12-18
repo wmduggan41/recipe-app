@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useGroceryList } from "@/app/context/GroceryListContext";
+import { useAuth } from "@/context/AuthContext";
 
 const NAV = [
   { href: "/recipes", label: "Recipes" },
@@ -12,6 +13,7 @@ const NAV = [
 export default function SiteHeader() {
   const pathname = usePathname() ?? "/";
   const { items } = useGroceryList();
+  const { user, available } = useAuth();
   const openItems = items.filter((i) => !i.checked).length;
 
   return (
@@ -46,6 +48,18 @@ export default function SiteHeader() {
               </Link>
             );
           })}
+          {available && (
+            <Link
+              href="/family"
+              aria-label={user ? "Your family" : "Sign in"}
+              aria-current={pathname.startsWith("/family") ? "page" : undefined}
+              className={`flex h-10 min-w-10 items-center justify-center rounded-full px-3 font-semibold transition ${
+                user ? "bg-kelly text-smoky hover:bg-gold" : "text-ghost ring-1 ring-ghost/40 hover:bg-white/10"
+              }`}
+            >
+              {user ? (user.displayName ?? user.email ?? "?").charAt(0).toUpperCase() : "Sign in"}
+            </Link>
+          )}
         </nav>
       </div>
       {/* Kelly green and gold stripe under the header */}

@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import Link from "next/link";
 import { describeEntries, listAsText, useGroceryList } from "@/app/context/GroceryListContext";
 
 export default function GroceryListPage() {
@@ -49,7 +50,11 @@ export default function GroceryListPage() {
       <div className="p-6">
       {!synced && (
         <p className="mb-4 rounded-lg bg-usc-gold/25 px-3 py-2 text-center text-xs text-smoky">
-          Not connected to the shared list. Changes stay on this device until Firebase is configured.
+          This list is only on this device.{" "}
+          <Link href="/family" className="font-semibold underline">
+            Sign in and join your family
+          </Link>{" "}
+          to share one list.
         </p>
       )}
 
