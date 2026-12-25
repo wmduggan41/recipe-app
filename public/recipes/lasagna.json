@@ -51,6 +51,6 @@
     { "name": "Iron", "value": "3mg" },
     { "name": "Potassium", "value": "946mg" }
   ],
-  "image_url": "",
+  "image_url": "/recipes/images/lasagna.webp",
   "tags": ["pasta", "baked", "comfort food"]
 }
